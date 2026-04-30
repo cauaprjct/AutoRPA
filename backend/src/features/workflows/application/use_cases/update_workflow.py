@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from ...domain.repositories.workflow_repository import WorkflowRepository
+from ...domain.services.workflow_validator import WorkflowValidator
 from ..dtos.workflow_dto import UpdateWorkflowDTO, WorkflowResponseDTO, WorkflowNode, WorkflowEdge
 
 
@@ -49,6 +50,12 @@ class UpdateWorkflowUseCase:
             edges=[e.model_dump() for e in dto.edges] if dto.edges is not None else None,
             status=dto.status,
         )
+
+        validator = WorkflowValidator()
+        errors = validator.validate(workflow)
+        if errors:
+            from ...domain.services.workflow_validator import WorkflowValidationError
+            raise WorkflowValidationError(f"Invalid workflow structure: {'; '.join(errors)}")
 
         updated = await self.workflow_repository.update(workflow)
 

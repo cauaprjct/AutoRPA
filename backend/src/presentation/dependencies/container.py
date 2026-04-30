@@ -40,6 +40,7 @@ from ...features.workflows.infrastructure.repositories.workflow_repository_impl 
 from ...features.workflows.application.use_cases.create_workflow import CreateWorkflowUseCase
 from ...features.workflows.application.use_cases.list_workflows import ListWorkflowsUseCase
 from ...features.workflows.application.use_cases.update_workflow import UpdateWorkflowUseCase
+from ...features.workflows.application.use_cases.get_workflow import GetWorkflowUseCase
 from ...features.workflows.application.use_cases.delete_workflow import DeleteWorkflowUseCase
 
 # Execution Feature - Repositories
@@ -236,6 +237,13 @@ def get_update_workflow_use_case(
 ) -> UpdateWorkflowUseCase:
     """Factory function for UpdateWorkflowUseCase (per-request)."""
     return UpdateWorkflowUseCase(workflow_repository=workflow_repository)
+
+
+def get_get_workflow_use_case(
+    workflow_repository: WorkflowRepository = Depends(get_workflow_repository),
+) -> GetWorkflowUseCase:
+    """Factory function for GetWorkflowUseCase (per-request)."""
+    return GetWorkflowUseCase(workflow_repository=workflow_repository)
 
 
 def get_delete_workflow_use_case(

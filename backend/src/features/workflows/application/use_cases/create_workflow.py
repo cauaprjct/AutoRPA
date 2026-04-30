@@ -5,6 +5,7 @@ from uuid import UUID
 
 from ...domain.entities.workflow import Workflow
 from ...domain.repositories.workflow_repository import WorkflowRepository
+from ...domain.services.workflow_validator import WorkflowValidator
 from ..dtos.workflow_dto import CreateWorkflowDTO, WorkflowResponseDTO, WorkflowNode, WorkflowEdge
 
 
@@ -46,6 +47,11 @@ class CreateWorkflowUseCase:
             nodes=[node.model_dump() for node in dto.nodes],
             edges=[edge.model_dump() for edge in dto.edges],
         )
+
+        validator = WorkflowValidator()
+        errors = validator.validate(workflow)
+        if errors:
+            raise WorkflowCreationError(f"Invalid workflow structure: {'; '.join(errors)}")
 
         created = await self.workflow_repository.create(workflow)
 
