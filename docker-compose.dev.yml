@@ -1,0 +1,143 @@
+# AutoRPA Studio - Development Docker Compose Configuration
+# Extends docker-compose.yml with development-specific settings
+# Features: Hot-reload, source code mounting, debugging ports
+# Requirements: 16.1
+#
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # Backend API Service - Development Configuration
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+      target: development
+    container_name: autorpa-backend-dev
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src
+    environment:
+      # Development Environment
+      ENVIRONMENT: development
+      LOG_LEVEL: DEBUG
+      
+      # Hot Reload
+      PYTHONUNBUFFERED: 1
+      WATCHFILES_FORCE_POLLING: "true"
+      
+      # Debugging
+      PYTHONDONTWRITEBYTECODE: 1
+      
+      # Development Database (optional: use separate dev DB)
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-autorpa}:${POSTGRES_PASSWORD:-autorpa_password}@postgres:5432/${POSTGRES_DB:-autorpa_db}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+      # Python debugger port (debugpy) - bind to localhost for security
+      - "127.0.0.1:5678:5678"
+    volumes:
+      # Mount source code for hot-reload
+      - ./backend/src:/app/src:delegated
+      - ./backend/tests:/app/tests:delegated
+      - ./backend/alembic:/app/alembic:delegated
+      - ./backend/pyproject.toml:/app/pyproject.toml:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+      # Exclude Python cache and virtual environments
+      - /app/.venv
+      - /app/__pycache__
+      - /app/.pytest_cache
+      # Persistent uploads
+      - backend_uploads_dev:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autorpa-network
+
+  # Frontend Application Service - Development Configuration
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+      target: development
+    container_name: autorpa-frontend-dev
+    command: pnpm dev
+    environment:
+      # Development Environment
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: 1
+      
+      # Backend API URL
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_FRONTEND_URL: ${NEXT_PUBLIC_FRONTEND_URL:-http://localhost:3000}
+      
+      # Hot Reload Configuration
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+      
+      # Server Configuration
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+      # Node.js debugger port - bind to localhost for security
+      - "127.0.0.1:9229:9229"
+    volumes:
+      # Mount source code for hot-reload
+      - ./frontend/src:/app/src:delegated
+      - ./frontend/public:/app/public:delegated
+      - ./frontend/package.json:/app/package.json:ro
+      - ./frontend/pnpm-lock.yaml:/app/pnpm-lock.yaml:ro
+      - ./frontend/tsconfig.json:/app/tsconfig.json:ro
+      - ./frontend/next.config.js:/app/next.config.js:ro
+      - ./frontend/tailwind.config.ts:/app/tailwind.config.ts:ro
+      - ./frontend/postcss.config.js:/app/postcss.config.js:ro
+      # Exclude node_modules and build artifacts
+      - /app/node_modules
+      - /app/.next
+      - /app/.turbo
+    depends_on:
+      - backend
+    networks:
+      - autorpa-network
+
+  # PostgreSQL Database Service - Development Configuration
+  postgres:
+    # Expose PostgreSQL port for direct database access from host
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      # Enable verbose logging for development
+      POSTGRES_INITDB_ARGS: "-E UTF8 --locale=en_US.UTF-8"
+    volumes:
+      # Use named volume for development data persistence
+      - postgres_data_dev:/var/lib/postgresql/data
+      # Optional: Mount init scripts for development seed data
+      - ./backend/scripts:/docker-entrypoint-initdb.d:ro
+
+  # Redis Cache and Queue Service - Development Configuration
+  redis:
+    # Expose Redis port for direct access from host
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    # Enable Redis with password for development consistency
+    command: redis-server --appendonly yes --requirepass autorpa_redis_password
+    volumes:
+      - redis_data_dev:/data
+
+# Development Volumes
+volumes:
+  postgres_data_dev:
+    driver: local
+    name: autorpa-postgres-data-dev
+  redis_data_dev:
+    driver: local
+    name: autorpa-redis-data-dev
+  backend_uploads_dev:
+    driver: local
+    name: autorpa-backend-uploads-dev
+
+# Network Configuration (shared with docker-compose.yml)
+networks:
+  autorpa-network:
+    driver: bridge
+    name: autorpa-network

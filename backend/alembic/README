@@ -1,0 +1,50 @@
+Generic single-database configuration with async support for SQLAlchemy 2.0.
+
+## Usage
+
+### Create a new migration
+
+```bash
+# Auto-generate migration from model changes
+alembic revision --autogenerate -m "description of changes"
+
+# Create empty migration
+alembic revision -m "description of changes"
+```
+
+### Apply migrations
+
+```bash
+# Upgrade to latest version
+alembic upgrade head
+
+# Upgrade to specific revision
+alembic upgrade <revision_id>
+
+# Downgrade one revision
+alembic downgrade -1
+
+# Downgrade to specific revision
+alembic downgrade <revision_id>
+```
+
+### View migration history
+
+```bash
+# Show current revision
+alembic current
+
+# Show migration history
+alembic history
+
+# Show pending migrations
+alembic history --verbose
+```
+
+### Important Notes
+
+1. Always review auto-generated migrations before applying them
+2. Test migrations in development environment first
+3. Backup database before running migrations in production
+4. The DATABASE_URL environment variable overrides alembic.ini configuration
+5. All models must be imported in alembic/env.py for autogenerate to work

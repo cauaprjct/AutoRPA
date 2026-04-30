@@ -1,0 +1,107 @@
+# AutoRPA Studio - Test Docker Compose Configuration
+# Provides isolated test database for running automated tests
+# Requirements: 18.3
+#
+# Usage: 
+#   docker compose -f docker-compose.test.yml up -d
+#   cd backend && pytest
+#   docker compose -f docker-compose.test.yml down -v
+
+services:
+  # PostgreSQL Test Database Service
+  # Separate database instance for running tests with automatic reset between runs
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: autorpa-postgres-test
+    restart: "no"  # Don't restart automatically - tests control lifecycle
+    environment:
+      # Test database credentials
+      POSTGRES_USER: ${TEST_POSTGRES_USER:-autorpa}
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-autorpa_test_password}
+      POSTGRES_DB: ${TEST_POSTGRES_DB:-autorpa_test}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      
+      # Performance optimizations for test database
+      # These settings prioritize speed over durability (acceptable for tests)
+      POSTGRES_INITDB_ARGS: "-E UTF8 --locale=en_US.UTF-8"
+    
+    # Use different port to avoid conflicts with development database
+    ports:
+      - "${TEST_POSTGRES_PORT:-5433}:5432"
+    
+    # Use tmpfs (in-memory filesystem) for faster test execution
+    # Data is automatically cleared when container stops
+    tmpfs:
+      - /var/lib/postgresql/data:rw,noexec,nosuid,size=512m
+    
+    # Health check to ensure database is ready before running tests
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TEST_POSTGRES_USER:-autorpa} -d ${TEST_POSTGRES_DB:-autorpa_test}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    
+    # Test-specific PostgreSQL configuration for performance
+    command: >
+      postgres
+      -c fsync=off
+      -c synchronous_commit=off
+      -c full_page_writes=off
+      -c random_page_cost=1.0
+      -c shared_buffers=256MB
+      -c effective_cache_size=512MB
+      -c maintenance_work_mem=64MB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c default_statistics_target=100
+      -c max_connections=100
+    
+    networks:
+      - autorpa-test-network
+    
+    # Labels for easy identification
+    labels:
+      com.autorpa.service: "test-database"
+      com.autorpa.environment: "test"
+
+  # Redis Test Service (optional - for tests that require Redis)
+  redis-test:
+    image: redis:7-alpine
+    container_name: autorpa-redis-test
+    restart: "no"
+    
+    # No password for test Redis (simpler for tests)
+    command: redis-server --save "" --appendonly no
+    
+    # Use different port to avoid conflicts
+    ports:
+      - "${TEST_REDIS_PORT:-6380}:6379"
+    
+    # Use tmpfs for in-memory storage (faster, auto-cleanup)
+    tmpfs:
+      - /data:rw,noexec,nosuid,size=128m
+    
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    
+    networks:
+      - autorpa-test-network
+    
+    labels:
+      com.autorpa.service: "test-cache"
+      com.autorpa.environment: "test"
+
+# Network Configuration for test services
+networks:
+  autorpa-test-network:
+    driver: bridge
+    name: autorpa-test-network
+
+# Note: No volumes defined - all data is stored in tmpfs and cleared on container stop
+# This ensures complete test isolation and automatic cleanup between test runs
+

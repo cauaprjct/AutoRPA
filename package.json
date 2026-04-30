@@ -21,11 +21,13 @@
     "build": "pnpm --recursive build",
     "test": "pnpm --recursive test",
     "lint": "pnpm --recursive lint",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\" && cd backend && python -m black src tests && python -m ruff check --fix src tests",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\" && cd backend && python -m black --check src tests && python -m ruff check src tests",
     "clean": "pnpm --recursive clean && rm -rf node_modules",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
-    "docker:logs": "docker-compose logs -f"
+    "docker:logs": "docker-compose logs -f",
+    "prepare": "husky install"
   },
   "devDependencies": {
     "prettier": "^3.2.5",
@@ -33,11 +35,16 @@
     "lint-staged": "^15.2.2"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
-      "prettier --write"
+    "frontend/**/*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
     ],
     "*.{json,md}": [
       "prettier --write"
+    ],
+    "backend/**/*.py": [
+      "python -m black",
+      "python -m ruff check --fix"
     ]
   }
 }
