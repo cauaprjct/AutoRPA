@@ -117,5 +117,6 @@ alembic/versions/*.pyc
 uploads/
 storage/
 
-# Kiro (local MCP config - might contain tokens)
-.kiro/settings/mcp.json
+# Kiro / Kilo IDE assistants (local config and notes)
+.kiro/
+.kilo/
