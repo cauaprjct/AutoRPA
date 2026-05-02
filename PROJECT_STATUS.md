@@ -1,6 +1,6 @@
 # 📊 Status do Projeto AutoRPA Studio
 
-**Data da Revisão**: 29 de Abril de 2026  
+**Data da Revisão**: 2 de Maio de 2026  
 **Versão**: 0.1.0  
 **Status Geral**: ✅ **PRONTO PARA DESENVOLVIMENTO LOCAL** | ⚠️ **REQUER INSTALAÇÃO DE DEPENDÊNCIAS**
 
@@ -23,8 +23,8 @@ O projeto **AutoRPA Studio** está **estruturalmente completo** e pronto para de
 | 🐳 **Docker** | ✅ Completo | 100% | docker-compose.yml configurado |
 | 📚 **Documentação** | ✅ Completo | 100% | README e ARCHITECTURE completos |
 | 🧪 **Testes** | ✅ Configurado | 80% | Infraestrutura pronta, alguns testes implementados |
-| 🔄 **Workflows** | 🚧 Em Desenvolvimento | 30% | Estrutura criada, implementação pendente |
-| ⚡ **Execuções** | 🚧 Em Desenvolvimento | 20% | Estrutura criada, implementação pendente |
+| 🔄 **Workflows** | ✅ Funcional | ~90% | React Flow builder completo, API CRUD pronta |
+| ⚡ **Execuções** | ✅ Funcional | ~85% | Queue, Playwright, WebSocket, UI prontos |
 | 🤖 **Agentes IA** | 📋 Planejado | 0% | Aguardando fases anteriores |
 
 ---
@@ -196,22 +196,32 @@ O projeto **AutoRPA Studio** está **estruturalmente completo** e pronto para de
 
 ### 3. Features em Desenvolvimento 🟡
 
-**Workflows (30% completo):**
+**Workflows (~90% completo):**
 - ✅ Estrutura de pastas criada
 - ✅ Domain entities definidos
-- ❌ Workflow builder UI (React Flow)
-- ❌ Workflow validation logic
-- ❌ Workflow persistence
-- ❌ Workflow API endpoints
+- ✅ **Workflow builder UI (React Flow) FUNCIONAL:**
+  - Canvas drag-and-drop com @xyflow/react
+  - Palette de nós (Click, Type, Extract, Decision, End)
+  - Conexões entre nós
+  - Properties panel dinâmico por tipo de nó
+  - Save/Load/Edit workflows
+  - Test execution integrado
+- ✅ Workflow validation logic implementada
+- ✅ Workflow persistence (PostgreSQL + Redis cache)
+- ✅ Workflow API endpoints completos (CRUD)
+- 🟡 Melhorias pendentes: drag-from-palette, undo/redo, validação visual
 
-**Executions (20% completo):**
+**Executions (~85% completo):**
 - ✅ Estrutura de pastas criada
-- ✅ Domain entities definidos
-- ❌ Execution engine
-- ❌ Playwright integration
-- ❌ Queue system (Redis)
-- ❌ WebSocket real-time updates
-- ❌ Execution monitoring UI
+- ✅ Domain entities (ExecutionRun, ExecutionStep) com state machine
+- ✅ **Execution engine** — PlaywrightExecutor com handlers para todos os nós
+- ✅ **Playwright integration** — start, click, type, extract, decision, end
+- ✅ **Queue system** — asyncio.Queue + Semaphore + retry com backoff
+- ✅ **WebSocket real-time** — ConnectionManager + broadcast
+- ✅ **API endpoints** — create, list, get, run, cancel
+- ✅ **UI de monitoramento** — lista + modal detalhes + status animados
+- ✅ **Builder integration** — botão Test → create + run execution
+- 🟡 Melhorias pendentes: screenshot viewer, decision branching real, variable interpolation
 
 **AI Agents (0% completo):**
 - ❌ LangChain/LangGraph integration
@@ -374,10 +384,11 @@ pnpm test:coverage
 - [ ] Database inicializado
 
 ### 🚧 Features em Desenvolvimento
-- [ ] Workflow builder UI
-- [ ] Execution engine
+- [x] **Workflow builder UI** ✅ ~90% completo
+- [ ] Workflow builder melhorias (undo/redo, drag-from-palette)
+- [x] **Execution engine** ✅ ~85% completo (Playwright + Queue + WebSocket)
+- [ ] Execution melhorias (screenshot viewer, decision branching, variable interpolation)
 - [ ] AI agents integration
-- [ ] WebSocket real-time
 - [ ] Document intelligence
 
 ### 🧪 Testes
@@ -404,12 +415,18 @@ pnpm test:coverage
 4. Executar migrations e seed
 5. Iniciar servidores em modo dev
 
-### Fase 3: Implementar Workflows (2-3 semanas)
-1. Implementar React Flow builder
-2. Criar API endpoints para workflows
-3. Implementar validação de workflows
-4. Adicionar persistência
-5. Escrever testes
+### Fase 3: Implementar Workflows ✅ PRINCIPALMENTE COMPLETA
+1. ✅ Implementar React Flow builder
+2. ✅ Criar API endpoints para workflows
+3. ✅ Implementar validação de workflows
+4. ✅ Adicionar persistência
+5. 🔄 Escrever testes (em progresso)
+
+**Melhorias pendentes:**
+- Drag-and-drop de nós da palette (atualmente click-to-add)
+- Undo/Redo no builder
+- Validação visual de workflows
+- Templates pré-definidos
 
 ### Fase 4: Implementar Executions (2-3 semanas)
 1. Implementar execution engine
@@ -499,11 +516,12 @@ O projeto AutoRPA Studio está **estruturalmente completo** e **bem arquitetado*
 ✅ Documentação completa  
 
 ### O que falta:
-⚠️ Instalar dependências (Docker, Poetry, pnpm)  
-⚠️ Configurar variáveis de ambiente  
-🚧 Implementar workflow builder (30% completo)  
-🚧 Implementar execution engine (20% completo)  
-📋 Integrar AI agents (planejado)  
+⚠️ Instalar dependências (Docker, Poetry, pnpm) — se não instalado  
+⚠️ Configurar variáveis de ambiente — se não configurado  
+✅ **Workflow builder (~90% completo)** — Funcional!  
+✅ **Execution engine (~85% completo)** — Funcional!  
+📋 Integrar AI agents (próximo foco)  
+📋 Recursos avançados (agendamento, analytics, documental)  
 
 ### Recomendação:
 **Use Docker para começar rapidamente!** É a forma mais fácil de ter todo o ambiente funcionando em minutos.
@@ -517,6 +535,6 @@ docker compose up -d
 
 ---
 
-**Última atualização:** 29 de Abril de 2026  
-**Revisado por:** Kiro AI Assistant  
-**Próxima revisão:** Após instalação de dependências
+**Última atualização:** 2 de Maio de 2026  
+**Revisado por:** Cascade AI Assistant  
+**Próxima revisão:** Após progresso em executions

@@ -19,6 +19,10 @@ from .features.auth.presentation.routers import router as auth_router
 from .features.workflows.presentation.routers.workflow_router import router as workflow_router
 from .features.executions.presentation.routers.execution_router import router as execution_router
 from .features.ai_agents.presentation.routers.agent_router import router as ai_agent_router
+from .features.scheduling.presentation.routers import router as scheduling_router
+from .features.documents.presentation.routers import router as documents_router
+from .features.analytics.presentation.routers import router as analytics_router
+from .features.integrations.presentation.routers import router as integrations_router
 from .presentation.middleware import TenantContextMiddleware, RequestResponseLoggingMiddleware, RateLimitMiddleware
 from .infrastructure.logging import setup_logging, get_logger
 from .infrastructure.config.settings import settings
@@ -182,6 +186,10 @@ For issues or questions, please contact support or refer to the documentation.
             "name": "Health",
             "description": "System health and monitoring endpoints. Check service status, database connectivity, and application metrics.",
         },
+        {
+            "name": "Analytics",
+            "description": "Analytics and reporting endpoints. Provides insights into workflow executions, success rates, performance metrics, and failure analysis.",
+        },
     ],
 )
 
@@ -303,6 +311,10 @@ app.include_router(auth_router)
 app.include_router(workflow_router)
 app.include_router(execution_router)
 app.include_router(ai_agent_router)
+app.include_router(scheduling_router)
+app.include_router(documents_router)
+app.include_router(analytics_router)
+app.include_router(integrations_router)
 
 
 # WebSocket endpoint for real-time execution monitoring

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const WS_BASE = API_BASE.replace(/^http/, 'ws');
@@ -7,7 +8,7 @@ import { ProtectedRoute } from '@/components/auth';
 import { UserRole } from '@/features/auth/types/auth.types';
 import { Button } from '@/components/ui/button';
 import { listExecutions, runExecution, cancelExecution, getExecution, type ExecutionListItem, type Execution, type ExecutionStep } from '@/lib/api/executions';
-import { Play, Square, RefreshCw, Eye, Clock, CheckCircle, XCircle, AlertCircle, Loader2, ChevronRight, Terminal, Camera } from 'lucide-react';
+import { Play, Square, RefreshCw, Eye, Clock, CheckCircle, XCircle, AlertCircle, Loader2, ChevronRight, Terminal, Camera, Maximize2, Download, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -25,11 +26,13 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 export default function ExecutionsPage() {
+  const router = useRouter();
   const [executions, setExecutions] = useState<ExecutionListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedExecution, setSelectedExecution] = useState<Execution | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [screenshotFullscreen, setScreenshotFullscreen] = useState<string | null>(null);
 
   const fetchExecutions = useCallback(async () => {
     try { setError(null); const data = await listExecutions(); setExecutions(data); }
@@ -110,7 +113,7 @@ export default function ExecutionsPage() {
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => runExecution(e.id)} disabled={e.status !== 'pending'}><Play className="h-4 w-4" /></Button>
                   <Button size="sm" variant="outline" onClick={() => cancelExecution(e.id)} disabled={e.status !== 'running'}><Square className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="outline" onClick={() => openExecutionDetails(e.id)} disabled={detailLoading}><Eye className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => router.push(`/executions/${e.id}`)}><Eye className="h-4 w-4" /></Button>
                 </div>
               </div>
             ))}
@@ -183,9 +186,25 @@ export default function ExecutionsPage() {
                           </div>
                         )}
                         {step.screenshot_url && (
-                          <div className="mt-2 text-xs flex items-center gap-1 text-muted-foreground">
-                            <Camera className="h-3 w-3" />
-                            Screenshot: {step.screenshot_url}
+                          <div className="mt-2 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Camera className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-xs text-muted-foreground">Screenshot</span>
+                              <button
+                                onClick={() => setScreenshotFullscreen(step.screenshot_url || null)}
+                                className="text-xs text-blue-500 hover:text-blue-700 flex items-center gap-1"
+                              >
+                                <Maximize2 className="h-3 w-3" /> Fullscreen
+                              </button>
+                            </div>
+                            <div className="border rounded overflow-hidden bg-muted/30">
+                              <img
+                                src={step.screenshot_url}
+                                alt={`Step: ${step.node_type}`}
+                                className="w-full h-auto max-h-40 object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                                onClick={() => setScreenshotFullscreen(step.screenshot_url || null)}
+                              />
+                            </div>
                           </div>
                         )}
                       </div>
@@ -198,6 +217,35 @@ export default function ExecutionsPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Screenshot Fullscreen Viewer */}
+      {screenshotFullscreen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setScreenshotFullscreen(null)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white/70 hover:text-white z-10"
+            onClick={() => setScreenshotFullscreen(null)}
+          >
+            <X className="h-8 w-8" />
+          </button>
+          <a
+            href={screenshotFullscreen}
+            download="screenshot.png"
+            className="absolute top-4 right-16 text-white/70 hover:text-white z-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Download className="h-6 w-6" />
+          </a>
+          <img
+            src={screenshotFullscreen}
+            alt="Screenshot fullscreen"
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </ProtectedRoute>
   );
 }

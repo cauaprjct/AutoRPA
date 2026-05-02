@@ -98,11 +98,15 @@ Uma solução moderna e escalável para automação de processos robóticos com 
 - Componentes acessíveis com shadcn/ui
 - Responsivo para mobile, tablet e desktop
 
-#### 🔄 Workflows (Em Desenvolvimento)
-- Construtor visual drag-and-drop
-- Tipos de nós: Start, Click, Type, Extract, AI Decision, Conditional, End
-- Validação de workflows em tempo real
-- Versionamento de workflows
+#### 🔄 Workflows ✅ Funcional (~90%)
+- ✅ Construtor visual drag-and-drop (React Flow)
+- ✅ Tipos de nós: Start, Click, Type, Extract, Decision, End
+- ✅ Palette de nós e properties panel
+- ✅ Conexões entre nós
+- ✅ Persistência de workflows (PostgreSQL + Redis cache)
+- ✅ API CRUD completa
+- 🚧 Validação visual em tempo real (melhorias)
+- 🚧 Versionamento de workflows
 
 #### ⚡ Execução (Em Desenvolvimento)
 - Motor de execução assíncrono
@@ -763,11 +767,15 @@ Este projeto está licenciado sob a licença MIT - veja o arquivo [LICENSE](./LI
 - [x] Docker Compose
 - [x] Interface base com glassmorphism
 
-### Fase 2: Construtor de Workflows 🚧 (Em Desenvolvimento)
-- [ ] Editor visual drag-and-drop
-- [ ] Tipos de nós básicos
-- [ ] Validação de workflows
-- [ ] Persistência de workflows
+### Fase 2: Construtor de Workflows ✅ (~90% Concluída)
+- [x] Editor visual drag-and-drop (React Flow)
+- [x] Tipos de nós: Start, Click, Type, Extract, Decision, End
+- [x] Palette de nós e properties panel
+- [x] Conexões entre nós
+- [x] Validação de workflows (backend)
+- [x] Persistência de workflows (PostgreSQL + Redis)
+- [x] API CRUD completa
+- [ ] Melhorias: undo/redo, drag-from-palette, validação visual
 
 ### Fase 3: Motor de Execução 📋 (Planejado)
 - [ ] Execução assíncrona

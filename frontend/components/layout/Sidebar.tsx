@@ -22,6 +22,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sparkles,
+  BarChart3,
+  Calendar,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -48,13 +51,21 @@ const SECTIONS: NavSection[] = [
       { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, shortcut: "G D" },
       { name: "Workflows", href: "/workflows", icon: WorkflowIcon, shortcut: "G W" },
       { name: "Executions", href: "/executions", icon: PlayCircle, shortcut: "G E" },
+      { name: "Analytics", href: "/analytics", icon: BarChart3, shortcut: "G A" },
     ],
   },
   {
     label: "Resources",
     items: [
-      // { name: "Documents", href: "/documents", icon: FileText }, // TODO: enable when backend implements document storage
+      { name: "Documents", href: "/documents", icon: FileText },
+      { name: "Scheduling", href: "/scheduling", icon: Calendar },
       { name: "AI Agent", href: "/ai-agent", icon: Bot },
+    ],
+  },
+  {
+    label: "Integrations",
+    items: [
+      { name: "WhatsApp", href: "/integrations/whatsapp", icon: MessageCircle },
     ],
   },
   {

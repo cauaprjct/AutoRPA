@@ -142,15 +142,32 @@ class Settings(BaseSettings):
         description="Timeout for LLM API calls in seconds"
     )
     
-    # WhatsApp Configuration (Optional)
-    whatsapp_api_url: Optional[str] = Field(
+    # WhatsApp/Twilio Configuration (Optional)
+    twilio_account_sid: Optional[str] = Field(
         default=None,
-        description="WhatsApp Business API URL"
+        description="Twilio Account SID"
     )
-    whatsapp_api_token: Optional[str] = Field(
+    twilio_auth_token: Optional[str] = Field(
         default=None,
-        description="WhatsApp Business API token"
+        description="Twilio Auth Token"
     )
+    twilio_whatsapp_number: Optional[str] = Field(
+        default=None,
+        description="Twilio WhatsApp Number (format: whatsapp:+14155238886)"
+    )
+    whatsapp_webhook_url: Optional[str] = Field(
+        default=None,
+        description="WhatsApp Webhook URL for incoming messages"
+    )
+    
+    @property
+    def whatsapp_enabled(self) -> bool:
+        """Check if WhatsApp integration is enabled."""
+        return bool(
+            self.twilio_account_sid 
+            and self.twilio_auth_token 
+            and self.twilio_whatsapp_number
+        )
     
     # Playwright Configuration
     playwright_headless: bool = Field(

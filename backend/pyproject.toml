@@ -25,6 +25,11 @@ anthropic = "^0.39.0"
 httpx = "^0.27.2"
 python-dotenv = "^1.0.1"
 
+# Phase 5: Advanced features
+apscheduler = "^3.10.4"     # Job scheduling (cron)
+aiofiles = "^24.1.0"        # Async file operations
+python-magic = "^0.4.27"    # File type detection
+
 # NOTE: Dependencies below are planned for future phases.
 # Uncomment when the corresponding features are implemented:
 # openpyxl = "^3.1.5"       # Document Intelligence (Excel)
@@ -33,6 +38,7 @@ python-dotenv = "^1.0.1"
 # langchain = "^0.3.7"       # AI agent orchestration
 # langgraph = "^0.2.45"      # AI agent graphs
 # websockets = "^14.1"       # Real-time execution monitoring
+twilio = "^9.10.5"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3.4"

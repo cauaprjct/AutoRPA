@@ -9,6 +9,7 @@ from ...infrastructure.services.playwright_executor import PlaywrightExecutor
 from ...domain.repositories.execution_repository import ExecutionRepository
 from ...domain.entities.execution import ExecutionRun
 from .....infrastructure.config.settings import settings
+from ....ai_agents.infrastructure.services.ai_agent_service import AIAgentService
 
 logger = logging.getLogger(__name__)
 
@@ -31,13 +32,13 @@ class ExecutionQueue:
     automatic retry with exponential backoff.
     """
 
-    def __init__(self, execution_repository: ExecutionRepository):
+    def __init__(self, execution_repository: ExecutionRepository, ai_service: Optional[AIAgentService] = None):
         self._repository = execution_repository
         self._queue: asyncio.Queue[ExecutionJob] = asyncio.Queue()
         self._semaphore = asyncio.Semaphore(settings.max_concurrent_executions)
         self._shutdown_event = asyncio.Event()
         self._workers: list[asyncio.Task] = []
-        self._executor = PlaywrightExecutor(execution_repository)
+        self._executor = PlaywrightExecutor(execution_repository, ai_service=ai_service)
         self._started = False
 
     async def start(self, num_workers: int = 2) -> None:
@@ -158,9 +159,9 @@ class ExecutionQueue:
 _queue_instance: Optional[ExecutionQueue] = None
 
 
-def get_execution_queue(execution_repository: ExecutionRepository) -> ExecutionQueue:
+def get_execution_queue(execution_repository: ExecutionRepository, ai_service: Optional[AIAgentService] = None) -> ExecutionQueue:
     """Get or create the singleton execution queue instance."""
     global _queue_instance
     if _queue_instance is None:
-        _queue_instance = ExecutionQueue(execution_repository)
+        _queue_instance = ExecutionQueue(execution_repository, ai_service=ai_service)
     return _queue_instance

@@ -130,7 +130,9 @@ async def run_execution(
     await execution_repo.update(execution)
 
     # Submit to execution queue with concurrency control and retry
-    queue = get_execution_queue(execution_repo)
+    from .....presentation.dependencies.container import get_ai_agent_service
+    ai_service = get_ai_agent_service()
+    queue = get_execution_queue(execution_repo, ai_service=ai_service)
     if not queue._started:
         await queue.start(num_workers=2)
 
