@@ -1,6 +1,6 @@
 # AutoRPA Studio Backend Dockerfile
 # Python 3.12 base image
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 # Set working directory
 WORKDIR /app
