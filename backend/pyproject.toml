@@ -22,7 +22,7 @@ playwright = "^1.48.0"
 
 redis = "^5.2.0"           # Cache + Job queue
 anthropic = "^0.39.0"
-httpx = "^0.27.2"
+httpx = ">=0.27.2,<0.29.0"
 python-dotenv = "^1.0.1"
 
 # Phase 5: Advanced features
@@ -47,7 +47,7 @@ pytest-cov = "^6.0.0"
 black = "^24.10.0"
 ruff = "^0.8.4"
 mypy = "^1.13.0"
-httpx = "^0.27.2"
+httpx = ">=0.27.2,<0.29.0"
 
 [build-system]
 requires = ["poetry-core"]
